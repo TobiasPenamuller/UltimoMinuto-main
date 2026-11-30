@@ -1,0 +1,20 @@
+# Dependencias
+node_modules/
+ai-backend/node_modules/
+
+# Variables de entorno y claves privadas
+.env
+.env.*
+ai-backend/.env
+!.env.example
+
+# Credenciales
+serviceAccountKey.json
+credentials.json
+*.pem
+*.key
+
+# Archivos temporales
+.DS_Store
+Thumbs.db
+npm-debug.log*
