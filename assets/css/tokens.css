@@ -1,0 +1,205 @@
+/* =========================================================
+   TOKENS · Sistema de diseño
+   Fuente única de verdad. No escribir valores "a mano".
+   ========================================================= */
+
+:root {
+    /* ---------- Tipografía ---------- */
+    --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
+
+    /* Escala tipográfica (base 15px) */
+    --text-xs: 0.75rem;     /* 12px */
+    --text-sm: 0.8125rem;   /* 13px */
+    --text-base: 0.875rem;  /* 14px */
+    --text-md: 0.9375rem;   /* 15px */
+    --text-lg: 1rem;        /* 16px */
+    --text-xl: 1.125rem;    /* 18px */
+    --text-2xl: 1.375rem;   /* 22px */
+    --text-3xl: 1.75rem;    /* 28px */
+    --text-4xl: 2.25rem;    /* 36px */
+    --text-5xl: 3rem;       /* 48px */
+
+    --leading-tight: 1.2;
+    --leading-snug: 1.35;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.65;
+
+    --tracking-tight: -0.02em;
+    --tracking-normal: 0;
+    --tracking-wide: 0.04em;
+
+    /* ---------- Paleta primaria ---------- */
+    --primary-50: #EEF2FF;
+    --primary-100: #E0E7FF;
+    --primary-200: #C7D2FE;
+    --primary-300: #A5B4FC;
+    --primary-400: #818CF8;
+    --primary-500: #6366F1;
+    --primary-600: #4F46E5;
+    --primary-700: #4338CA;
+    --primary-800: #3730A3;
+    --primary-900: #312E81;
+
+    /* ---------- Acentos semánticos ---------- */
+    /* Teal = éxito / en tiempo */
+    --teal-400: #2DD4BF;
+    --teal-500: #14B8A6;
+    --teal-600: #0D9488;
+    --teal-700: #0F766E;
+
+    /* Amber = atención */
+    --amber-400: #FBBF24;
+    --amber-500: #F59E0B;
+    --amber-600: #D97706;
+
+    /* Rose = urgente / error */
+    --rose-400: #FB7185;
+    --rose-500: #F43F5E;
+    --rose-600: #E11D48;
+
+    /* Sky = info */
+    --sky-400: #38BDF8;
+    --sky-500: #0EA5E9;
+
+    /* ---------- Superficies (DARK — default) ---------- */
+    --bg-950: #080B14;      /* fondo de página */
+    --bg-900: #0B0F1A;      /* fondo base */
+    --bg-850: #0F1626;      /* sidebar */
+    --bg-800: #111A2C;      /* paneles secundarios */
+    --bg-750: #131C2E;      /* tarjetas */
+    --bg-700: #1A2335;      /* elevado */
+    --bg-600: #1E293B;      /* hover */
+    --bg-500: #2D3B52;      /* activo fuerte */
+
+    /* ---------- Bordes ---------- */
+    --border-subtle: rgba(255, 255, 255, 0.04);
+    --border-default: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+
+    /* ---------- Texto ---------- */
+    --text-100: #F8FAFC;
+    --text-200: #E2E8F0;
+    --text-300: #CBD5E1;
+    --text-400: #94A3B8;
+    --text-500: #64748B;
+    --text-600: #475569;
+    --text-700: #334155;
+
+    /* ---------- Sombras ---------- */
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.32);
+    --shadow-lg: 0 12px 34px rgba(0, 0, 0, 0.42);
+    --shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.55);
+    --shadow-glow-primary: 0 0 0 4px rgba(99, 102, 241, 0.14);
+    --shadow-glow-teal: 0 0 0 4px rgba(20, 184, 166, 0.14);
+    --shadow-glow-rose: 0 0 0 4px rgba(244, 63, 94, 0.14);
+
+    /* ---------- Radios ---------- */
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+    --radius-2xl: 28px;
+    --radius-full: 9999px;
+
+    /* ---------- Espaciado (múltiplos de 4) ---------- */
+    --space-1: 0.25rem;   /* 4 */
+    --space-2: 0.5rem;    /* 8 */
+    --space-3: 0.75rem;   /* 12 */
+    --space-4: 1rem;      /* 16 */
+    --space-5: 1.25rem;   /* 20 */
+    --space-6: 1.5rem;    /* 24 */
+    --space-7: 1.75rem;   /* 28 */
+    --space-8: 2rem;      /* 32 */
+    --space-10: 2.5rem;   /* 40 */
+    --space-12: 3rem;     /* 48 */
+    --space-16: 4rem;     /* 64 */
+    --space-20: 5rem;     /* 80 */
+
+    /* ---------- Transiciones ---------- */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --duration-fast: 150ms;
+    --duration-base: 200ms;
+    --duration-slow: 300ms;
+    --transition-fast: var(--duration-fast) var(--ease-in-out);
+    --transition-base: var(--duration-base) var(--ease-in-out);
+    --transition-slow: var(--duration-slow) var(--ease-out);
+
+    /* ---------- Z-index ---------- */
+    --z-base: 1;
+    --z-dropdown: 100;
+    --z-sticky: 200;
+    --z-drawer: 900;
+    --z-modal: 1000;
+    --z-toast: 1100;
+}
+
+/* =========================================================
+   TEMA CLARO
+   Solo redefine colores. Estructura intacta.
+   ========================================================= */
+[data-theme="light"] {
+    --bg-950: #F8FAFC;
+    --bg-900: #F1F5F9;
+    --bg-850: #FFFFFF;
+    --bg-800: #FFFFFF;
+    --bg-750: #FFFFFF;
+    --bg-700: #F1F5F9;
+    --bg-600: #E2E8F0;
+    --bg-500: #CBD5E1;
+
+    --border-subtle: rgba(15, 23, 42, 0.04);
+    --border-default: rgba(15, 23, 42, 0.08);
+    --border-strong: rgba(15, 23, 42, 0.14);
+
+    --text-100: #0F172A;
+    --text-200: #1E293B;
+    --text-300: #334155;
+    --text-400: #475569;
+    --text-500: #64748B;
+    --text-600: #94A3B8;
+    --text-700: #CBD5E1;
+
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 12px 34px rgba(15, 23, 42, 0.1);
+    --shadow-xl: 0 24px 60px rgba(15, 23, 42, 0.14);
+}
+
+/* =========================================================
+   ALIASES LEGACY (para que el dashboard actual siga funcionando
+   mientras migramos en Fase 2). No usar en código nuevo.
+   ========================================================= */
+:root,
+[data-theme="light"] {
+    --bg-primary: var(--bg-900);
+    --bg-secondary: var(--bg-850);
+    --bg-card: var(--bg-750);
+    --bg-hover: var(--bg-600);
+    --border-color: var(--border-default);
+    --text-primary: var(--text-100);
+    --text-secondary: var(--text-400);
+    --text-muted: var(--text-500);
+    --accent-indigo: var(--primary-500);
+    --accent-teal: var(--teal-500);
+    --accent-amber: var(--amber-500);
+    --accent-rose: var(--rose-500);
+    --radius: var(--radius-lg);
+    --transition: var(--transition-base);
+    --shadow: var(--shadow-lg);
+}
+
+/* Evitar parpadeo al cambiar tema */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+    transition: none !important;
+    animation: none !important;
+}

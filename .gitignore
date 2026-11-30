@@ -1,0 +1,7 @@
+# Dependencias y entorno local del backend
+node_modules/
+ai-backend/node_modules/
+ai-backend/.env
+.env
+.DS_Store
+Thumbs.db

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Último Minuto · Proyectos escolares, desde la idea hasta la entrega</title>
+    <meta name="description" content="Último Minuto guía a los estudiantes en 5 etapas, planifica automáticamente y da al docente visibilidad del proceso completo. Una alternativa local a las plataformas tradicionales." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/landing.css" />
+
+    <script>
+        (function() {
+            const t = localStorage.getItem('um-theme');
+            if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        })();
+    </script>
+    <link rel="stylesheet" href="assets/css/ai-assistant.css" />
+</head>
+<body class="lp-body">
+
+    <div class="lp-noise" aria-hidden="true"></div>
+
+    <div class="lp-bg" aria-hidden="true">
+        <div class="lp-bg-blob lp-bg-blob-1"></div>
+        <div class="lp-bg-blob lp-bg-blob-2"></div>
+        <div class="lp-bg-blob lp-bg-blob-3"></div>
+        <div class="lp-bg-grid"></div>
+    </div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="lp-nav">
+        <div class="lp-nav-inner">
+            <a href="landing.html" class="lp-logo">
+                <div class="lp-logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5z" />
+                    </svg>
+                </div>
+                <div class="lp-logo-text">Último <span>Minuto</span></div>
+            </a>
+
+            <div class="lp-nav-links">
+                <a href="#problema">El problema</a>
+                <a href="#etapas">Cómo funciona</a>
+                <a href="#features">Características</a>
+                <a href="#escuelas">Para escuelas</a>
+                <a href="#faq">FAQ</a>
+            </div>
+
+            <div class="lp-nav-actions">
+                <button class="lp-theme-toggle" onclick="toggleLandingTheme()" aria-label="Cambiar tema">
+                    <svg id="landing-theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                </button>
+                <a href="login.html" class="lp-btn lp-btn-ghost lp-btn-sm">Iniciar sesión</a>
+                <a href="register.html" class="lp-btn lp-btn-primary lp-btn-sm">Crear cuenta</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== HERO ===== -->
+    <section class="lp-hero">
+        <div class="lp-container">
+            <div class="lp-hero-top">
+                <div class="lp-badge lp-badge-glow reveal">
+                    <span class="lp-badge-dot"></span>
+                    Sistema de gestión de proyectos escolares
+                </div>
+                <h1 class="lp-hero-title reveal">
+                    Los proyectos escolares,
+                    <br />
+                    <span class="lp-gradient-text">desde la idea hasta la entrega.</span>
+                </h1>
+                <p class="lp-hero-sub reveal">
+                    Último Minuto guía a los estudiantes paso a paso, planifica automáticamente según la fecha de entrega y da al docente visibilidad del proceso completo. Sin costos para la institución.
+                </p>
+                <div class="lp-hero-ctas reveal">
+                    <a href="register.html" class="lp-btn lp-btn-primary lp-btn-lg">
+                        Empezar gratis
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </a>
+                    <a href="login.html" class="lp-btn lp-btn-ghost lp-btn-lg">Ya tengo cuenta</a>
+                </div>
+            </div>
+
+            <div class="lp-hero-visual reveal">
+                <div class="lp-browser">
+                    <div class="lp-browser-chrome">
+                        <div class="lp-browser-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="lp-browser-url">ultimominuto.edu/proyecto/p-1</div>
+                    </div>
+
+                    <div class="lp-browser-body">
+                        <div class="lp-app-head">
+                            <div class="lp-app-head-left">
+                                <div class="lp-app-badge">Programación</div>
+                                <h3 class="lp-app-title">Proyecto Final de Programación</h3>
+                                <div class="lp-app-meta">
+                                    <span>Entrega en 12 días</span>
+                                    <span class="lp-dot"></span>
+                                    <span>3 integrantes</span>
+                                </div>
+                            </div>
+                            <div class="lp-app-ring">
+                                <svg viewBox="0 0 80 80">
+                                    <circle cx="40" cy="40" r="32" />
+                                    <circle cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="80" />
+                                </svg>
+                                <span>60%</span>
+                            </div>
+                        </div>
+
+                        <div class="lp-app-stages">
+                            <div class="lp-app-stage done">
+                                <div class="lp-app-stage-dot">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                </div>
+                                <span>Idea</span>
+                            </div>
+                            <div class="lp-app-stage done">
+                                <div class="lp-app-stage-dot">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                </div>
+                                <span>Objetivo</span>
+                            </div>
+                            <div class="lp-app-stage done">
+                                <div class="lp-app-stage-dot">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                </div>
+                                <span>Marco teórico</span>
+                            </div>
+                            <div class="lp-app-stage active">
+                                <div class="lp-app-stage-dot"></div>
+                                <span>Desarrollo</span>
+                            </div>
+                            <div class="lp-app-stage">
+                                <div class="lp-app-stage-dot"></div>
+                                <span>Conclusión</span>
+                            </div>
+                        </div>
+
+                        <div class="lp-app-foot">
+                            <div class="lp-app-avatars">
+                                <div class="lp-app-avatar" style="background: linear-gradient(135deg, #6366F1, #14B8A6)">AG</div>
+                                <div class="lp-app-avatar" style="background: linear-gradient(135deg, #F59E0B, #F43F5E)">TF</div>
+                                <div class="lp-app-avatar" style="background: linear-gradient(135deg, #0EA5E9, #6366F1)">LR</div>
+                            </div>
+                            <div class="lp-app-status">
+                                <span class="lp-app-status-dot"></span>
+                                Editando ahora
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lp-float lp-float-1">
+                    <div class="lp-float-icon lp-float-icon-teal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <div>
+                        <strong>Etapa completada</strong>
+                        <span>Marco teórico · hace 2 min</span>
+                    </div>
+                </div>
+
+                <div class="lp-float lp-float-2">
+                    <div class="lp-float-star">★</div>
+                    <div>
+                        <strong>Logro desbloqueado</strong>
+                        <span>Cumplidor · 5 entregas a tiempo</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== STATS BAND ===== -->
+    <section class="lp-stats-band">
+        <div class="lp-container">
+            <div class="lp-stats">
+                <div class="lp-stat reveal">
+                    <strong data-count="5">0</strong>
+                    <span>etapas por proyecto</span>
+                </div>
+                <div class="lp-stat reveal">
+                    <strong data-count="0" data-suffix="">0</strong>
+                    <span>instalaciones</span>
+                </div>
+                <div class="lp-stat reveal">
+                    <strong data-count="100" data-suffix="%">0</strong>
+                    <span>sin costo</span>
+                </div>
+                <div class="lp-stat reveal">
+                    <strong data-count="∞" data-static="∞">∞</strong>
+                    <span>proyectos</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PROBLEMA ===== -->
+    <section class="lp-section" id="problema">
+        <div class="lp-container">
+            <div class="lp-section-head reveal">
+                <div class="lp-badge lp-badge-warm">El problema</div>
+                <h2 class="lp-section-title">Lo que hoy no funciona</h2>
+                <p class="lp-section-sub">
+                    Las plataformas actuales muestran el resultado entregado. Pero el proceso real —las dudas, los avances, el esfuerzo— queda invisible.
+                </p>
+            </div>
+
+            <div class="lp-problem-grid">
+                <div class="lp-problem-card reveal">
+                    <div class="lp-problem-num">01</div>
+                    <h3>No saben por dónde empezar</h3>
+                    <p>Muchos alumnos se bloquean antes de arrancar. No es falta de motivación: es falta de estructura.</p>
+                </div>
+                <div class="lp-problem-card reveal">
+                    <div class="lp-problem-num">02</div>
+                    <h3>Todo se deja para el final</h3>
+                    <p>Sin planificación, los proyectos se acumulan en la última semana. Estrés, entregas incompletas, frustración.</p>
+                </div>
+                <div class="lp-problem-card reveal">
+                    <div class="lp-problem-num">03</div>
+                    <h3>El docente solo ve el final</h3>
+                    <p>Cuando llega la entrega, ya es tarde. No hay forma de acompañar, corregir o motivar durante el proceso.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== ETAPAS ===== -->
+    <section class="lp-section lp-section-alt" id="etapas">
+        <div class="lp-container">
+            <div class="lp-section-head reveal">
+                <div class="lp-badge">Cómo funciona</div>
+                <h2 class="lp-section-title">Cinco etapas. Un solo camino.</h2>
+                <p class="lp-section-sub">
+                    Cada proyecto se divide en 5 etapas fijas. El alumno avanza con explicación, ejemplo y editor. El docente ve el progreso en tiempo real.
+                </p>
+            </div>
+
+            <div class="lp-timeline">
+                <div class="lp-timeline-line"></div>
+                <div class="lp-timeline-item reveal">
+                    <div class="lp-timeline-num">1</div>
+                    <h3>Idea</h3>
+                    <p>Definí el tema y la problemática.</p>
+                </div>
+                <div class="lp-timeline-item reveal">
+                    <div class="lp-timeline-num">2</div>
+                    <h3>Objetivo</h3>
+                    <p>Formulá el objetivo general y los específicos.</p>
+                </div>
+                <div class="lp-timeline-item reveal">
+                    <div class="lp-timeline-num">3</div>
+                    <h3>Marco teórico</h3>
+                    <p>Investigá y citá las fuentes.</p>
+                </div>
+                <div class="lp-timeline-item reveal">
+                    <div class="lp-timeline-num">4</div>
+                    <h3>Desarrollo</h3>
+                    <p>Desarrollá el contenido principal.</p>
+                </div>
+                <div class="lp-timeline-item reveal">
+                    <div class="lp-timeline-num">5</div>
+                    <h3>Conclusión</h3>
+                    <p>Cerrá el proyecto con los hallazgos.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FEATURES (BENTO) ===== -->
+    <section class="lp-section" id="features">
+        <div class="lp-container">
+            <div class="lp-section-head reveal">
+                <div class="lp-badge">Características</div>
+                <h2 class="lp-section-title">Todo lo que necesita un proyecto escolar</h2>
+                <p class="lp-section-sub">Desde la organización hasta la entrega, sin salir del sistema.</p>
+            </div>
+
+            <div class="lp-bento">
+                <!-- Card grande: 5 etapas -->
+                <div class="lp-bento-card lp-bento-lg reveal">
+                    <div class="lp-bento-icon lp-feature-icon-primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/></svg>
+                    </div>
+                    <h3>5 etapas guiadas</h3>
+                    <p>Cada paso con explicación, ejemplo y editor. El alumno nunca se queda en blanco.</p>
+                    <div class="lp-bento-visual lp-bento-visual-stages">
+                        <div class="lp-mini-stage done"><span></span>Idea</div>
+                        <div class="lp-mini-stage done"><span></span>Objetivo</div>
+                        <div class="lp-mini-stage done"><span></span>Marco teórico</div>
+                        <div class="lp-mini-stage active"><span></span>Desarrollo</div>
+                        <div class="lp-mini-stage"><span></span>Conclusión</div>
+                    </div>
+                </div>
+
+                <!-- Card: Planificador -->
+                <div class="lp-bento-card reveal">
+                    <div class="lp-bento-icon lp-feature-icon-teal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </div>
+                    <h3>Planificador automático</h3>
+                    <p>Según la fecha de entrega, el sistema sugiere hitos diarios y semanales.</p>
+                </div>
+
+                <!-- Card: Trabajo en grupo -->
+                <div class="lp-bento-card reveal">
+                    <div class="lp-bento-icon lp-feature-icon-amber">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <h3>Trabajo en grupo</h3>
+                    <p>Edición compartida con autoría por etapa.</p>
+                </div>
+
+                <!-- Card: Autoevaluación -->
+                <div class="lp-bento-card reveal">
+                    <div class="lp-bento-icon lp-feature-icon-sky">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <h3>Autoevaluación</h3>
+                    <p>Antes de entregar, el alumno revisa ortografía, fuentes y etapas.</p>
+                </div>
+
+                <!-- Card grande: Comunicación con mini chat -->
+                <div class="lp-bento-card lp-bento-lg reveal">
+                    <div class="lp-bento-icon lp-feature-icon-primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <h3>Comunicación directa</h3>
+                    <p>Chat con el docente, comunicados de la clase y comentarios públicos.</p>
+                    <div class="lp-bento-visual lp-bento-visual-chat">
+                        <div class="lp-mini-msg lp-mini-msg-other">
+                            <div class="lp-mini-avatar">ML</div>
+                            <div class="lp-mini-bubble">Buen trabajo con el avance</div>
+                        </div>
+                        <div class="lp-mini-msg lp-mini-msg-me">
+                            <div class="lp-mini-bubble">¡Gracias! Te lo mando mañana</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: Recompensas -->
+                <div class="lp-bento-card reveal">
+                    <div class="lp-bento-icon lp-feature-icon-rose">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                    </div>
+                    <h3>Recompensas</h3>
+                    <p>Logros por constancia, colaboración y productividad.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PARA ESCUELAS ===== -->
+    <section class="lp-section lp-section-alt" id="escuelas">
+        <div class="lp-container">
+            <div class="lp-section-head reveal">
+                <div class="lp-badge lp-badge-teal">Para escuelas y directivos</div>
+                <h2 class="lp-section-title">Una alternativa local a las plataformas tradicionales</h2>
+                <p class="lp-section-sub">
+                    Sin licencias, sin depender de plataformas extranjeras. Un sistema propio, pensado desde y para la escuela.
+                </p>
+            </div>
+
+            <div class="lp-schools-grid">
+                <div class="lp-school-card reveal">
+                    <div class="lp-school-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <div>
+                        <h3>Soberanía de datos</h3>
+                        <p>Sin depender de plataformas externas ni pagas. Los datos viven donde la escuela decida alojarlos.</p>
+                    </div>
+                </div>
+                <div class="lp-school-card reveal">
+                    <div class="lp-school-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <div>
+                        <h3>Enfoque pedagógico</h3>
+                        <p>El sistema sigue el proceso real de un proyecto, no solo la entrega final. Acompaña, no solo evalúa.</p>
+                    </div>
+                </div>
+                <div class="lp-school-card reveal">
+                    <div class="lp-school-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/></svg>
+                    </div>
+                    <div>
+                        <h3>Motivación real</h3>
+                        <p>Recompensas, progreso visible y competencia sana entre alumnos. Los proyectos dejan de ser una carga.</p>
+                    </div>
+                </div>
+                <div class="lp-school-card reveal">
+                    <div class="lp-school-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </div>
+                    <div>
+                        <h3>Adaptable al sistema</h3>
+                        <p>Código propio, sin frameworks ni dependencias. Se puede modificar, extender o integrar con lo existente.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="lp-section" id="faq">
+        <div class="lp-container">
+            <div class="lp-section-head reveal">
+                <div class="lp-badge">Preguntas frecuentes</div>
+                <h2 class="lp-section-title">Lo que suelen preguntar</h2>
+            </div>
+
+            <div class="lp-faq">
+                <details class="lp-faq-item reveal">
+                    <summary>¿Es realmente gratis?</summary>
+                    <div class="lp-faq-body">
+                        Sí. Último Minuto es un proyecto escolar desarrollado en la escuela técnica, sin licencias ni costos para la institución. El objetivo es que cualquier escuela pueda usarlo sin depender de plataformas pagas.
+                    </div>
+                </details>
+                <details class="lp-faq-item reveal">
+                    <summary>¿Necesito instalar algo?</summary>
+                    <div class="lp-faq-body">
+                        No. Funciona directo en el navegador, sin instalaciones ni extensiones. Entrás desde el link, creás tu cuenta y empezás.
+                    </div>
+                </details>
+                <details class="lp-faq-item reveal">
+                    <summary>¿Cómo creo una clase?</summary>
+                    <div class="lp-faq-body">
+                        Desde "Mis clases" → "Crear clase". Le das un nombre y año, y el sistema genera un código de invitación único. Tus alumnos se unen con ese código y ya pueden empezar a trabajar.
+                    </div>
+                </details>
+                <details class="lp-faq-item reveal">
+                    <summary>¿Funciona sin internet?</summary>
+                    <div class="lp-faq-body">
+                        Sí. Una vez que la página carga, la app funciona aunque se corte la conexión. Los datos se guardan localmente en el navegador, así que no dependés de un servidor externo para trabajar.
+                    </div>
+                </details>
+                <details class="lp-faq-item reveal">
+                    <summary>¿Puedo personalizarlo para mi escuela?</summary>
+                    <div class="lp-faq-body">
+                        Sí. El sistema está construido con HTML, CSS y JavaScript plano, sin frameworks. Es código propio y se puede adaptar, extender o integrar con lo que ya tenga la escuela.
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CTA FINAL ===== -->
+    <section class="lp-cta-section">
+        <div class="lp-container">
+            <div class="lp-cta reveal">
+                <h2>¿Arrancamos?</h2>
+                <p>Probá Último Minuto con tus alumnos. Sin costos, sin tarjeta, sin compromiso.</p>
+                <div class="lp-hero-ctas">
+                    <a href="register.html" class="lp-btn lp-btn-primary lp-btn-lg">Crear cuenta</a>
+                    <a href="login.html" class="lp-btn lp-btn-ghost lp-btn-lg">Iniciar sesión</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="lp-footer">
+        <div class="lp-container">
+            <div class="lp-footer-grid">
+                <div class="lp-footer-brand">
+                    <a href="landing.html" class="lp-logo">
+                        <div class="lp-logo-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5z" />
+                            </svg>
+                        </div>
+                        <div class="lp-logo-text">Último <span>Minuto</span></div>
+                    </a>
+                    <p>Proyectos escolares, desde la idea hasta la entrega. Sin el "último momento".</p>
+                </div>
+
+                <div class="lp-footer-col">
+                    <h4>Producto</h4>
+                    <a href="#problema">El problema</a>
+                    <a href="#etapas">Cómo funciona</a>
+                    <a href="#features">Características</a>
+                    <a href="#escuelas">Para escuelas</a>
+                </div>
+
+                <div class="lp-footer-col">
+                    <h4>Cuenta</h4>
+                    <a href="login.html">Iniciar sesión</a>
+                    <a href="register.html">Crear cuenta</a>
+                </div>
+
+                <div class="lp-footer-col">
+                    <h4>Legal</h4>
+                    <a href="#">Términos y condiciones</a>
+                    <a href="#">Política de privacidad</a>
+                    <a href="#">Contacto</a>
+                </div>
+            </div>
+
+            <div class="lp-footer-bottom">
+                <span>© 2026 Último Minuto · Proyecto de implementación de sitios web dinámicos</span>
+                <span>Hecho en la escuela técnica</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /* ---------- Tema ---------- */
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById('landing-theme-icon');
+            if (!icon) return;
+            if (theme === 'light') {
+                icon.innerHTML = `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>`;
+            } else {
+                icon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+            }
+        }
+
+        function toggleLandingTheme() {
+            const current = localStorage.getItem('um-theme') || 'dark';
+            const next = current === 'light' ? 'dark' : 'light';
+            if (next === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+            localStorage.setItem('um-theme', next);
+            updateThemeIcon(next);
+        }
+
+        /* ---------- Reveal on scroll ---------- */
+        (function initReveal() {
+            const els = document.querySelectorAll('.reveal');
+            if (!('IntersectionObserver' in window)) {
+                els.forEach(el => el.classList.add('visible'));
+                return;
+            }
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) {
+                        e.target.classList.add('visible');
+                        io.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+            els.forEach(el => io.observe(el));
+        })();
+
+        /* ---------- Contador animado ---------- */
+        (function initCounters() {
+            const counters = document.querySelectorAll('[data-count]');
+            if (!counters.length) return;
+
+            const animate = (el) => {
+                if (el.dataset.static) {
+                    el.textContent = el.dataset.static;
+                    return;
+                }
+                const target = parseInt(el.dataset.count, 10);
+                const suffix = el.dataset.suffix || '';
+                const duration = 1400;
+                const start = performance.now();
+
+                function tick(now) {
+                    const p = Math.min((now - start) / duration, 1);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    el.textContent = Math.round(eased * target) + suffix;
+                    if (p < 1) requestAnimationFrame(tick);
+                }
+                requestAnimationFrame(tick);
+            };
+
+            if (!('IntersectionObserver' in window)) {
+                counters.forEach(animate);
+                return;
+            }
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) {
+                        animate(e.target);
+                        io.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+            counters.forEach(el => io.observe(el));
+        })();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateThemeIcon(localStorage.getItem('um-theme') || 'dark');
+        });
+    </script>
+    <script src="assets/js/ai-config.js"></script>
+    <script src="assets/js/ai-assistant.js"></script>
+</body>
+</html>
