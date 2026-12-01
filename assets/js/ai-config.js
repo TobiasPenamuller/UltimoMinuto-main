@@ -9,5 +9,6 @@
  * que se publique en GitHub Pages.
  */
 window.UM_AI_CONFIG = {
-    endpoint: 'https://TU-SERVICIO.onrender.com/api/chat'
+    endpoint: 'https://ultimo-minuto-asistente-5jfv.onrender.com/api/chat'
 };
+	
