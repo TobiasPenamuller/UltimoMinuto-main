@@ -1419,5 +1419,5 @@ window.abrirModalCalificar = abrirModalCalificar;
 window.guardarCalificacion = guardarCalificacion;
 window.abrirModalReabrir = abrirModalReabrir;
 window.confirmarReabrir = confirmarReabrir;
-window.seleccionarTodosAlumnos = seleccionarTodosAlumnos;
+// Se omite una exportación de seleccionarTodosAlumnos porque esa función no existe.
 

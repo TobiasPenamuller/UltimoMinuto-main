@@ -1,4 +1,24 @@
 // ========================================
+// VALORES PREDETERMINADOS DEL PERFIL
+// Deben declararse al inicio porque aplicarPerfilGlobal() se ejecuta
+// durante la carga del archivo, antes de los eventos DOMContentLoaded.
+// ========================================
+const PERFIL_DEFAULTS = Object.freeze({
+    nombre: '',
+    username: '',
+    email: '',
+    avatar: null,
+    avatarDataUrl: null,
+    bio: '',
+    pronombre: 'prefiero-no',
+    portfolio: '',
+    escuela: '',
+    añoEscolar: '',
+    telefono: '',
+    telefonoEmergencia: ''
+});
+
+// ========================================
 // NAVEGACIÓN SPA
 // ========================================
 function cambiarVista(viewId, params = null) {

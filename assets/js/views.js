@@ -2681,7 +2681,7 @@ function renderTabEntregasClase(claseId) {
 })();
 
 // Exports
-window.abrirModalNuevoComunicado = abrirModalNuevoComunicado;
+// abrirModalNuevoComunicado se exporta desde modals.js, que la define.
 window.responderComunicado = responderComunicado;
 window.comentarProyecto = comentarProyecto;
 window.consultarAlProfe = consultarAlProfe;
