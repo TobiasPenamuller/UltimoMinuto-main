@@ -5,7 +5,7 @@ function abrirModal(titulo, contenidoHTML) {
     const overlay = document.getElementById('modal-overlay');
     const title = document.getElementById('modal-title');
     const body = document.getElementById('modal-body');
-    if (!overlay) return;
+    if (!overlay || !title || !body) return;
     title.textContent = titulo;
     body.innerHTML = contenidoHTML;
     overlay.hidden = false;
@@ -204,37 +204,18 @@ function _renderModalProyecto(clase, proyEdit) {
 
 function _isoDesdeDDMMYYYY(str) {
     if (!str) return '';
+
     const p = str.split('/');
     if (p.length !== 3) return '';
-    return `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
+
+    return `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}`;
 }
 
 function _ddmmyyyyDesdeISO(iso) {
     if (!iso) return '';
+
     const [y, m, d] = iso.split('-');
     return `${d}/${m}/${y}`;
-}
-
-function cambiarModalidadProyecto(m) {
-    _proyModal.modalidad = m;
-    const ind = document.getElementById('proy-asignacion-individual');
-    const gru = document.getElementById('proy-asignacion-grupal');
-    if (ind) ind.style.display = m === 'individual' ? '' : 'none';
-    if (gru) gru.style.display = m === 'grupal' ? '' : 'none';
-    document.querySelectorAll('.radio-opt').forEach(lbl => {
-        const input = lbl.querySelector('input');
-        lbl.classList.toggle('is-selected', input && input.value === m);
-    });
-    if (m === 'grupal') renderGruposProyecto(window.__claseActivaId);
-}
-
-function agregarGrupoProyecto() {
-    _proyModal.grupos.push({
-        id: 'tmp-g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        nombre: 'Grupo ' + (_proyModal.grupos.length + 1),
-        miembros: []
-    });
-    renderGruposProyecto();
 }
 
 function eliminarGrupoProyecto(idx) {
@@ -372,15 +353,42 @@ function confirmarProyecto(form, claseId) {
 }
 
 // Exports
-window.abrirModalEditarProyecto = abrirModalEditarProyecto;
-window.cambiarModalidadProyecto = cambiarModalidadProyecto;
-window.agregarGrupoProyecto = agregarGrupoProyecto;
-window.eliminarGrupoProyecto = eliminarGrupoProyecto;
-window.actualizarNombreGrupo = actualizarNombreGrupo;
-window.toggleMiembroGrupoProyecto = toggleMiembroGrupoProyecto;
-window.renderGruposProyecto = renderGruposProyecto;
-window.confirmarProyecto = confirmarProyecto;
+function cambiarModalidadProyecto(modalidad) {
+    if (modalidad !== 'individual' && modalidad !== 'grupal') return;
 
+    _proyModal.modalidad = modalidad;
+
+    const individual = document.getElementById('proy-asignacion-individual');
+    const grupal = document.getElementById('proy-asignacion-grupal');
+
+    if (individual) {
+        individual.style.display = modalidad === 'individual' ? '' : 'none';
+    }
+
+    if (grupal) {
+        grupal.style.display = modalidad === 'grupal' ? '' : 'none';
+    }
+
+    document.querySelectorAll('input[name="proy-modalidad"]').forEach(input => {
+        const seleccionado = input.value === modalidad;
+        input.checked = seleccionado;
+        input.closest('.radio-opt')?.classList.toggle('is-selected', seleccionado);
+    });
+
+    if (modalidad === 'grupal') {
+        renderGruposProyecto();
+    }
+}
+
+function agregarGrupoProyecto() {
+    _proyModal.grupos.push({
+        id: 'g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        nombre: 'Grupo ' + (_proyModal.grupos.length + 1),
+        miembros: []
+    });
+
+    renderGruposProyecto();
+}
 // ========================================
 // MODAL: CREAR EVENTO (calendario)
 // ========================================
@@ -578,8 +586,8 @@ function abrirEventoDetalle(eventoId) {
             <div class="event-detail-header">
                 <div class="event-detail-icon ${ev.tipo}">${icon(ICONS.calendar, 24)}</div>
                 <div class="event-detail-info">
-                    <h3>${ev.titulo}</h3>
-                    <p>${ev.descripcion || 'Sin descripción'}</p>
+                    <h3>${escapeHtml(ev.titulo)}</h3>
+                    <p>${escapeHtml(ev.descripcion || 'Sin descripción')}</p>
                 </div>
             </div>
             <div class="event-detail-rows">
@@ -1347,18 +1355,27 @@ function enviarRecordatorio(form, claseId) {
 
 
 
-function seleccionarTodosAlumnos(selectAll) {
-    const claseId = window.__claseActivaId;
-    const miembros = (miembrosPorClase[claseId] || []).filter(m => m.rol !== 'creador');
-    _proyModal.alumnosSeleccionados = selectAll ? miembros.map(m => m.id) : [];
+function toggleAlumnoIndividual(userId, checked) {
+    if (!_proyModal.alumnosSeleccionados) {
+        _proyModal.alumnosSeleccionados = [];
+    }
 
-    // Actualizar cada checkbox y su label sin re-renderizar todo
-    document.querySelectorAll('#proy-asignacion-individual .asignacion-item').forEach(item => {
-        const input = item.querySelector('input[type="checkbox"]');
-        if (!input) return;
-        input.checked = selectAll;
-        item.classList.toggle('is-checked', selectAll);
-    });
+    if (checked) {
+        if (!_proyModal.alumnosSeleccionados.includes(userId)) {
+            _proyModal.alumnosSeleccionados.push(userId);
+        }
+    } else {
+        _proyModal.alumnosSeleccionados =
+            _proyModal.alumnosSeleccionados.filter(id => id !== userId);
+    }
+
+    const item = document.querySelector(
+        `#proy-asignacion-individual input[onchange*="${userId}"]`
+    )?.closest('.asignacion-item');
+
+    if (item) {
+        item.classList.toggle('is-checked', checked);
+    }
 }
 
 // ========================================
@@ -1403,3 +1420,4 @@ window.guardarCalificacion = guardarCalificacion;
 window.abrirModalReabrir = abrirModalReabrir;
 window.confirmarReabrir = confirmarReabrir;
 window.seleccionarTodosAlumnos = seleccionarTodosAlumnos;
+

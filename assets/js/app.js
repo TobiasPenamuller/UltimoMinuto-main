@@ -500,20 +500,68 @@ window.irAConfigTab = irAConfigTab;
 // ========================================
 // LOGOUT
 // ========================================
-function cerrarSesion() {
+async function cerrarSesion() {
     if (confirm('¿Seguro que quieres cerrar sesión?')) {
-        window.location.href = 'login.html';
+        try {
+            if (window.auth) {
+                await window.auth.signOut();
+            }
+
+            window.location.href = 'login.html';
+
+        } catch (error) {
+            console.error('Error al cerrar sesión:', error);
+            alert('No se pudo cerrar la sesión. Intentá nuevamente.');
+        }
     }
 }
+
 
 // ========================================
 // INICIO
 // ========================================
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
+
+    // Esperar a que Firebase verifique la sesión y cargue el perfil.
+    const sesion = await window.dashboardReady;
+
+    if (!sesion) return;
+
+    // Obtener los datos reales de Firestore.
+    const perfil = sesion.profile;
+    const user = sesion.user;
+
+    // Actualizar el usuario utilizado por la aplicación.
+    currentUser.id = user.uid;
+    currentUser.nombre = perfil.fullname || user.displayName || user.email;
+    currentUser.username = perfil.username || '';
+    currentUser.iniciales = currentUser.nombre
+        .trim()
+        .split(/\s+/)
+        .map(palabra => palabra[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase();
+    currentUser.email = user.email || '';
+    currentUser.bio = perfil.bio || '';
+    currentUser.avatar = perfil.avatar || null;
+
+    // Guardar los datos del perfil en el navegador.
+    setPerfil({
+        nombre: currentUser.nombre,
+        username: currentUser.username,
+        email: currentUser.email,
+        bio: currentUser.bio
+    });
+
+    aplicarPerfilGlobal();
+
+    // Inicializar notificaciones.
     ensureNotifEstado();
 
-    // ⚡ Inyectar todas las vistas registradas
+    // Cargar todas las vistas registradas.
     const container = document.getElementById('view-container');
+
     if (container && window.VIEWS && window.VIEW_ORDER) {
         container.innerHTML = window.VIEW_ORDER
             .map(id => window.VIEWS[id])
@@ -521,6 +569,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .join('');
     }
 
+    // Cargar información inicial.
     updateDate();
     renderInicio();
     renderClasesResumen('clases-resumen');
@@ -528,11 +577,13 @@ document.addEventListener('DOMContentLoaded', function() {
     renderNotificaciones('notificaciones-recientes', 4);
     actualizarContadoresNotif();
 
-    // Simular llegada de solicitud de contacto (toast tipo Steam)
-    // Cooldown de 20s: aparece cada vez que entrás al dashboard,
-    // pero no te molesta si recargás rápido.
+    // Notificación de demostración.
     const TOAST_COOLDOWN_MS = 20000;
-    const ultimaVez = parseInt(localStorage.getItem('um-toast-solicitud-last') || '0', 10);
+    const ultimaVez = parseInt(
+        localStorage.getItem('um-toast-solicitud-last') || '0',
+        10
+    );
+
     if (Date.now() - ultimaVez > TOAST_COOLDOWN_MS) {
         setTimeout(() => {
             mostrarToastSolicitud({
@@ -543,17 +594,67 @@ document.addEventListener('DOMContentLoaded', function() {
                 onAceptar: () => aceptarSolicitud('n-solicitud-1'),
                 onRechazar: () => rechazarSolicitud('n-solicitud-1')
             });
-            localStorage.setItem('um-toast-solicitud-last', String(Date.now()));
+
+            localStorage.setItem(
+                'um-toast-solicitud-last',
+                String(Date.now())
+            );
         }, 1500);
     }
 
-
+    // ACTIVAR LOS BOTONES DEL MENÚ LATERAL.
     document.querySelectorAll('.menu-item[data-view]').forEach(item => {
         item.addEventListener('click', function() {
             const view = this.dataset.view;
+
             if (view) cambiarVista(view);
         });
     });
+
+    // Acceso al perfil desde el avatar.
+    document.querySelector('.avatar-lg')?.addEventListener('click', function() {
+        cambiarVista('perfil');
+    });
+
+    document.querySelector('.user-card')?.addEventListener('click', function() {
+        cambiarVista('perfil');
+    });
+
+    // Cerrar drawer al hacer clic fuera.
+    document.addEventListener('click', function(e) {
+        const drawer = document.getElementById('notif-drawer');
+        const btn = document.querySelector('.icon-btn[onclick*="toggleDrawer"]');
+
+        if (drawer && drawer.classList.contains('open')) {
+            if (!drawer.contains(e.target) && !btn?.contains(e.target)) {
+                drawer.classList.remove('open');
+            }
+        }
+    });
+
+    // Icono del tema claro.
+    if (document.documentElement.getAttribute('data-theme') === 'light') {
+        const btn = document.querySelector('.icon-btn.theme-toggle');
+
+        if (btn) {
+            btn.innerHTML = `
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                </svg>
+            `;
+        }
+    }
+
+});
+
+
+    // Actualizar los datos visibles del usuario.
+    aplicarPerfilGlobal();
+
+    // Continuar con la inicialización normal.
+    ensureNotifEstado();
 
     document.querySelector('.avatar-lg')?.addEventListener('click', function() {
         cambiarVista('perfil');
@@ -584,7 +685,7 @@ document.addEventListener('DOMContentLoaded', function() {
             `;
         }
     }
-});
+
 
 // ========================================
 // FUNCIONES GLOBALES
@@ -888,7 +989,7 @@ function renderConfigCuenta() {
                 <div class="config-row">
                     <div class="config-row-label">
                         <strong>Correo electrónico</strong>
-                        <small>abril@email.com</small>
+                        <small>${escapeHtml(getPerfil().email || 'Sin correo')}</small>
                     </div>
                     <button class="config-btn" onclick="toastConfig('Próximamente', 'Cambio de correo estará disponible cuando haya backend.')">
                         Cambiar correo
@@ -926,6 +1027,7 @@ function renderConfigCuenta() {
     `;
 }
 
+
 // ---------- Aplicar tema (Sistema / Oscuro / Claro) ----------
 function aplicarTemaVisual(modo) {
     const root = document.documentElement;
@@ -950,6 +1052,7 @@ function aplicarTemaVisual(modo) {
 function aplicarTemaConfig(modo) {
     localStorage.setItem('um-theme', modo);
     aplicarTemaVisual(modo);
+
     if (typeof renderConfigTab === 'function') {
         renderConfigTab('apariencia');
     }
@@ -958,39 +1061,28 @@ function aplicarTemaConfig(modo) {
 // ---------- Listener del sistema (para modo "auto") ----------
 (function initTemaSistema() {
     const mq = window.matchMedia('(prefers-color-scheme: light)');
+
     const handler = () => {
         if ((localStorage.getItem('um-theme') || 'dark') === 'auto') {
             aplicarTemaVisual('auto');
         }
     };
+
     if (mq.addEventListener) mq.addEventListener('change', handler);
-    else if (mq.addListener) mq.addListener(handler); // fallback viejo
+    else if (mq.addListener) mq.addListener(handler);
 })();
 
 // Exports
-window.cambiarTabConfig   = cambiarTabConfig;
-window.renderConfigTab    = renderConfigTab;
-window.aplicarTemaConfig  = aplicarTemaConfig;
-window.toggleConfigRow    = toggleConfigRow;
+window.cambiarTabConfig = cambiarTabConfig;
+window.renderConfigTab = renderConfigTab;
+window.aplicarTemaConfig = aplicarTemaConfig;
+window.toggleConfigRow = toggleConfigRow;
 
 // ============ TRACK B: PERFIL EXTENDIDO ============
 
 window.perfilTabActiva = window.perfilTabActiva || 'perfil';
 
-// ---------- Estado persistido ----------
-const PERFIL_DEFAULTS = {
-    nombre:             'Abril González',
-    username:           'abril.g',
-    email:              'abril@email.com',
-    bio:                'Estudiante de 4to A. Me gusta programar y dibujar.',
-    pronombre:          'ella',
-    telefono:           '',
-    telefonoEmergencia: '',
-    portfolio:          '',
-    escuela:            'Escuela Técnica N°1',
-    añoEscolar:         '4to Año A',
-    avatarDataUrl:      null
-};
+
 
 const TAKEN_USERNAMES_PERFIL = new Set([
     'maria.l', 'tomi.f', 'lu.ram', 'mateo.s',
@@ -999,26 +1091,61 @@ const TAKEN_USERNAMES_PERFIL = new Set([
     'admin', 'root', 'test', 'user'
 ]);
 
+// ---------- Obtener perfil ----------
 function getPerfil() {
+    let perfil;
+
     try {
         const raw = localStorage.getItem('um-perfil');
-        return Object.assign({}, PERFIL_DEFAULTS, raw ? JSON.parse(raw) : {});
-    } catch (e) {
-        return { ...PERFIL_DEFAULTS };
+
+        perfil = Object.assign(
+            {},
+            PERFIL_DEFAULTS,
+            raw ? JSON.parse(raw) : {}
+        );
+
+        // Eliminar únicamente el usuario de demostración
+        if (perfil.username === 'abril.g') {
+            perfil.username = '';
+
+            const datosGuardados = JSON.parse(
+                localStorage.getItem('um-perfil') || '{}'
+            );
+
+            datosGuardados.username = '';
+
+            localStorage.setItem(
+                'um-perfil',
+                JSON.stringify(datosGuardados)
+            );
+        }
+    } catch (error) {
+        console.error('Error al cargar el perfil:', error);
+        perfil = { ...PERFIL_DEFAULTS };
     }
+
+    // Obtener los datos reales de Firebase Authentication
+    const user = window.auth?.currentUser || window.usuarioActual;
+
+    if (user) {
+        perfil.nombre = user.displayName || perfil.nombre;
+        perfil.email = user.email || perfil.email;
+    }
+
+    return perfil;
 }
 
+// ---------- Guardar datos del perfil ----------
 function setPerfil(patch) {
     const merged = Object.assign({}, getPerfil(), patch);
-    try { localStorage.setItem('um-perfil', JSON.stringify(merged)); } catch (e) {}
-    return merged;
-}
 
-function inicialesDe(nombre) {
-    return String(nombre || '')
-        .split(' ').filter(Boolean)
-        .map(n => n[0]).join('')
-        .slice(0, 2).toUpperCase() || '??';
+    try {
+        localStorage.setItem('um-perfil', JSON.stringify(merged));
+    } catch (error) {
+        console.error('Error al guardar el perfil:', error);
+    }
+
+    return merged;
 }
 
 // ---------- Pestaña: Mi perfil ----------
@@ -1033,17 +1160,21 @@ function renderConfigPerfil() {
                     ${p.avatarDataUrl
                         ? `<img src="${p.avatarDataUrl}" alt="${escapeHtml(p.nombre)}" />`
                         : `<span>${iniciales}</span>`}
+
                     <button class="perfil-hero-avatar-btn" type="button"
                             onclick="document.getElementById('perfil-foto-input').click()"
                             aria-label="Cambiar foto">
                         ${icon(ICONS.edit, 14)}
                     </button>
+
                     <input type="file" id="perfil-foto-input" accept="image/*"
                            style="display:none;" onchange="aplicarAvatarPerfil(this)" />
                 </div>
+
                 <div class="perfil-hero-info">
-                    <h2>${escapeHtml(p.nombre)}</h2>
-                    <div class="perfil-hero-user">@${escapeHtml(p.username)}</div>
+                    <h2>${escapeHtml(p.nombre || 'Tu nombre')}</h2>
+                    <div class="perfil-hero-user">@${escapeHtml(p.username || 'usuario')}</div>
+
                     <div class="perfil-hero-meta">
                         <span>${escapeHtml(p.escuela || 'Sin escuela')}</span>
                         <span class="dot-sep"></span>
@@ -1054,6 +1185,7 @@ function renderConfigPerfil() {
 
             <section class="perfil-section">
                 <h3 class="perfil-section-title">Información personal</h3>
+
                 <div class="perfil-form-grid">
                     <div class="perfil-field full">
                         <label for="perfil-nombre">Nombre completo</label>
@@ -1063,15 +1195,18 @@ function renderConfigPerfil() {
 
                     <div class="perfil-field full">
                         <label for="perfil-username">Nombre de usuario</label>
+
                         <div class="perfil-username-row">
                             <input type="text" id="perfil-username" maxlength="20"
                                    value="${escapeHtml(p.username)}"
                                    oninput="verificarUsernamePerfil(this)" />
+
                             <button type="button" class="config-btn"
                                     onclick="sugerirUsernamePerfil()">
                                 Sugerir
                             </button>
                         </div>
+
                         <span class="perfil-username-status hint" id="perfil-username-status">
                             Así te van a encontrar otros usuarios. Mínimo 3 caracteres.
                         </span>
@@ -1079,9 +1214,11 @@ function renderConfigPerfil() {
 
                     <div class="perfil-field full">
                         <label for="perfil-bio">Bio</label>
+
                         <textarea id="perfil-bio" maxlength="160"
                                   oninput="actualizarContadorBio(this)"
                                   placeholder="Contá algo sobre vos...">${escapeHtml(p.bio)}</textarea>
+
                         <span class="perfil-char-count" id="perfil-bio-count">
                             ${p.bio.length} / 160
                         </span>
@@ -1089,10 +1226,11 @@ function renderConfigPerfil() {
 
                     <div class="perfil-field">
                         <label for="perfil-pronombre">Pronombre</label>
+
                         <select id="perfil-pronombre">
-                            <option value="ella"  ${p.pronombre === 'ella'  ? 'selected' : ''}>Ella</option>
-                            <option value="él"    ${p.pronombre === 'él'    ? 'selected' : ''}>Él</option>
-                            <option value="elle"  ${p.pronombre === 'elle'  ? 'selected' : ''}>Elle</option>
+                            <option value="ella" ${p.pronombre === 'ella' ? 'selected' : ''}>Ella</option>
+                            <option value="él" ${p.pronombre === 'él' ? 'selected' : ''}>Él</option>
+                            <option value="elle" ${p.pronombre === 'elle' ? 'selected' : ''}>Elle</option>
                             <option value="prefiero-no" ${p.pronombre === 'prefiero-no' ? 'selected' : ''}>Prefiero no decirlo</option>
                         </select>
                     </div>
@@ -1141,6 +1279,7 @@ function renderConfigCuenta() {
                         <strong>Correo electrónico</strong>
                         <small>${escapeHtml(p.email)}</small>
                     </div>
+
                     <button class="config-btn"
                             onclick="toastConfig('Próximamente', 'El cambio de correo necesita backend real.')">
                         Cambiar
@@ -1152,6 +1291,7 @@ function renderConfigCuenta() {
                         <strong>Contraseña</strong>
                         <small>Cambiala periódicamente para mantener tu cuenta segura.</small>
                     </div>
+
                     <button class="config-btn" onclick="abrirModalCambiarPassword()">
                         Cambiar contraseña
                     </button>
@@ -1160,11 +1300,13 @@ function renderConfigCuenta() {
 
             <section class="config-group">
                 <h3 class="config-group-title">Teléfonos</h3>
+
                 <div class="config-row config-row-stack">
                     <div class="config-row-label">
                         <strong>Números de contacto</strong>
                         <small>Opcional. Sirve para recuperación de cuenta y emergencias.</small>
                     </div>
+
                     <div class="perfil-form-grid" style="margin-top:var(--space-3);">
                         <div class="perfil-field">
                             <label for="perfil-telefono">Teléfono personal</label>
@@ -1173,6 +1315,7 @@ function renderConfigCuenta() {
                                    placeholder="+54 9 11 1234-5678"
                                    oninput="formatearTelefonoPerfil(this)" />
                         </div>
+
                         <div class="perfil-field">
                             <label for="perfil-telefono-emergencia">Teléfono de emergencia</label>
                             <input type="tel" id="perfil-telefono-emergencia" maxlength="20"
@@ -1181,6 +1324,7 @@ function renderConfigCuenta() {
                                    oninput="formatearTelefonoPerfil(this)" />
                         </div>
                     </div>
+
                     <div class="perfil-actions">
                         <button class="btn-secondary" onclick="guardarTelefonosPerfil()">
                             Guardar teléfonos
@@ -1191,11 +1335,13 @@ function renderConfigCuenta() {
 
             <section class="config-group">
                 <h3 class="config-group-title">Sesión</h3>
+
                 <div class="config-row">
                     <div class="config-row-label">
                         <strong>Cerrar sesión</strong>
                         <small>Se cerrará tu sesión en este dispositivo.</small>
                     </div>
+
                     <button class="config-btn" onclick="cerrarSesion()">
                         Cerrar sesión
                     </button>
@@ -1204,11 +1350,13 @@ function renderConfigCuenta() {
 
             <section class="config-group">
                 <h3 class="config-group-title">Zona de peligro</h3>
+
                 <div class="config-row danger">
                     <div class="config-row-label">
                         <strong>Eliminar mi cuenta</strong>
                         <small>Esta acción es permanente y no se puede deshacer.</small>
                     </div>
+
                     <button class="config-btn danger"
                             onclick="if(confirm('¿Seguro que querés eliminar tu cuenta? Esta acción no se puede deshacer.')) toastConfig('Cuenta eliminada', 'Simulación. En producción, se borraría tu cuenta.')">
                         Eliminar cuenta
@@ -1232,8 +1380,10 @@ function renderPerfilPreview() {
                     <div class="perfil-preview-privado-icon">
                         ${icon('<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', 26)}
                     </div>
+
                     <h3>Este perfil es privado</h3>
                     <p>Otros usuarios solo verán tu nombre y foto. Podés activar el perfil público en Configuración → Privacidad.</p>
+
                     <button class="btn-secondary" onclick="irAConfigTab('cuenta')">
                         Ir a Cuenta
                     </button>
@@ -1255,16 +1405,20 @@ function renderPerfilPreview() {
                         ${p.avatarDataUrl
                             ? `<span><img src="${p.avatarDataUrl}" alt="${escapeHtml(p.nombre)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></span>`
                             : `<span>${iniciales}</span>`}
+
                         <span class="contacto-estado-dot online"></span>
                     </div>
+
                     <div class="perfil-contacto-info">
                         <h2>${escapeHtml(p.nombre)}</h2>
-                        <div class="perfil-contacto-user">@${escapeHtml(p.username)}</div>
+                        <div class="perfil-contacto-user">@${escapeHtml(p.username || 'usuario')}</div>
+
                         <div class="perfil-contacto-estado online">
                             <span class="dot-status"></span>
                             En línea
                         </div>
                     </div>
+
                     <div class="perfil-contacto-acciones">
                         <button class="btn-primary" onclick="toastConfig('Simulación', 'Esta es tu vista previa.')">
                             ${icon(ICONS.send, 16)} Enviar mensaje
@@ -1277,10 +1431,12 @@ function renderPerfilPreview() {
                         <span class="perfil-contacto-dato-label">Usuario</span>
                         <span class="perfil-contacto-dato-valor">@${escapeHtml(p.username || 'usuario')}</span>
                     </div>
+
                     <div class="perfil-contacto-dato">
                         <span class="perfil-contacto-dato-label">Escuela</span>
                         <span class="perfil-contacto-dato-valor">${escapeHtml(p.escuela || 'Sin escuela')}</span>
                     </div>
+
                     <div class="perfil-contacto-dato">
                         <span class="perfil-contacto-dato-label">Año</span>
                         <span class="perfil-contacto-dato-valor">${escapeHtml(p.añoEscolar || 'Sin año')}</span>
@@ -1311,14 +1467,21 @@ function renderPerfilPreview() {
 }
 
 // ---------- Guardar perfil (pestaña Mi perfil) ----------
-function guardarPerfilMain() {
-    const nombre       = document.getElementById('perfil-nombre')?.value.trim() || '';
-    const username     = (document.getElementById('perfil-username')?.value || '').trim().toLowerCase();
-    const bio          = document.getElementById('perfil-bio')?.value || '';
-    const pronombre    = document.getElementById('perfil-pronombre')?.value || 'prefiero-no';
-    const portfolio    = document.getElementById('perfil-portfolio')?.value.trim() || '';
-    const escuela      = document.getElementById('perfil-escuela')?.value.trim() || '';
-    const añoEscolar   = document.getElementById('perfil-año')?.value.trim() || '';
+async function guardarPerfilMain() {
+    const user = window.auth?.currentUser || window.usuarioActual;
+
+    if (!user) {
+        alert('No se encontró una sesión activa. Iniciá sesión nuevamente.');
+        return;
+    }
+
+    const nombre = document.getElementById('perfil-nombre')?.value.trim() || '';
+    const username = (document.getElementById('perfil-username')?.value || '').trim().toLowerCase();
+    const bio = document.getElementById('perfil-bio')?.value || '';
+    const pronombre = document.getElementById('perfil-pronombre')?.value || 'prefiero-no';
+    const portfolio = document.getElementById('perfil-portfolio')?.value.trim() || '';
+    const escuela = document.getElementById('perfil-escuela')?.value.trim() || '';
+    const añoEscolar = document.getElementById('perfil-año')?.value.trim() || '';
 
     const p = getPerfil();
     const errores = [];
@@ -1341,29 +1504,71 @@ function guardarPerfilMain() {
         return;
     }
 
+    try {
+    await user.updateProfile({
+        displayName: nombre
+    });
+
+    await window.db.collection('users').doc(user.uid).update({
+        fullname: nombre,
+        bio: bio,
+        pronombre: pronombre,
+        portfolio: portfolio,
+        escuela: escuela,
+        'añoEscolar': añoEscolar
+    });
+
     setPerfil({
-        nombre, username, bio, pronombre, portfolio, escuela,
+        nombre,
+        email: user.email || p.email,
+        username: p.username,
+        bio,
+        pronombre,
+        portfolio,
+        escuela,
         añoEscolar
     });
 
     aplicarPerfilGlobal();
-    toastConfig('Perfil actualizado', 'Tus cambios se guardaron correctamente.');
-    renderPerfilTab('perfil');
+
+    toastConfig(
+        'Perfil actualizado',
+        'Tus cambios se guardaron correctamente.'
+    );
+
+    renderConfigTab('perfil');
+    } catch (error) {
+        console.error('Error al actualizar perfil:', error);
+        alert('No se pudo actualizar el perfil. Intentá nuevamente.');
+    }
 }
 
 // ---------- Guardar teléfonos (pestaña Cuenta) ----------
 function guardarTelefonosPerfil() {
-    const tel  = document.getElementById('perfil-telefono')?.value.trim() || '';
+    const tel = document.getElementById('perfil-telefono')?.value.trim() || '';
     const telE = document.getElementById('perfil-telefono-emergencia')?.value.trim() || '';
-    setPerfil({ telefono: tel, telefonoEmergencia: telE });
-    toastConfig('Teléfonos guardados', 'Actualizamos tus datos de contacto.');
+
+    setPerfil({
+        telefono: tel,
+        telefonoEmergencia: telE
+    });
+
+    toastConfig(
+        'Teléfonos guardados',
+        'Actualizamos tus datos de contacto.'
+    );
 }
 
+// ---------- Formatear teléfono ----------
 function formatearTelefonoPerfil(input) {
-    // Solo dígitos y un + al inicio
     let v = input.value.replace(/[^\d+]/g, '');
-    if (v.startsWith('+')) v = '+' + v.slice(1).replace(/\+/g, '');
-    else v = v.replace(/\+/g, '');
+
+    if (v.startsWith('+')) {
+        v = '+' + v.slice(1).replace(/\+/g, '');
+    } else {
+        v = v.replace(/\+/g, '');
+    }
+
     input.value = v;
 }
 
@@ -1374,8 +1579,8 @@ function verificarUsernamePerfil(input) {
     const status = document.getElementById('perfil-username-status');
     if (!status) return;
 
-    // Normalizar
     input.value = input.value.toLowerCase().replace(/[^a-z0-9._-]/g, '');
+
     const val = input.value.trim();
     const actual = getPerfil().username;
 
@@ -1386,16 +1591,19 @@ function verificarUsernamePerfil(input) {
         status.className = 'perfil-username-status hint';
         return;
     }
+
     if (val.length < 3) {
         status.textContent = 'Mínimo 3 caracteres.';
         status.className = 'perfil-username-status hint';
         return;
     }
+
     if (val === actual) {
         status.textContent = '✓ Es tu usuario actual';
         status.className = 'perfil-username-status available';
         return;
     }
+
     if (TAKEN_USERNAMES_PERFIL.has(val)) {
         status.textContent = '✗ Ese usuario ya está en uso';
         status.className = 'perfil-username-status taken';
@@ -1407,6 +1615,7 @@ function verificarUsernamePerfil(input) {
 
     perfilUsernameTimer = setTimeout(() => {
         if (input.value.trim() !== val) return;
+
         if (TAKEN_USERNAMES_PERFIL.has(val)) {
             status.textContent = '✗ Ese usuario ya está en uso';
             status.className = 'perfil-username-status taken';
@@ -1417,13 +1626,17 @@ function verificarUsernamePerfil(input) {
     }, 550);
 }
 
+// ---------- Sugerir username ----------
 function sugerirUsernamePerfil() {
     const input = document.getElementById('perfil-username');
     if (!input) return;
+
     const p = getPerfil();
+
     const base = (p.nombre || 'usuario')
         .toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]/g, '.')
         .replace(/\.+/g, '.')
         .replace(/^\.|\.$/g, '') || 'usuario';
@@ -1438,7 +1651,8 @@ function sugerirUsernamePerfil() {
 
     const sugerido = candidatos.find(c =>
         c !== p.username &&
-        c.length >= 3 && c.length <= 20 &&
+        c.length >= 3 &&
+        c.length <= 20 &&
         !TAKEN_USERNAMES_PERFIL.has(c)
     ) || base;
 
@@ -1452,34 +1666,64 @@ function sugerirUsernamePerfil() {
 function actualizarContadorBio(textarea) {
     const counter = document.getElementById('perfil-bio-count');
     if (!counter) return;
+
     const len = textarea.value.length;
+
     counter.textContent = `${len} / 160`;
     counter.classList.toggle('over', len > 160);
 }
 
 // ---------- Avatar ----------
-// ---------- Avatar ----------
 function aplicarAvatarPerfil(input) {
     if (!input.files || !input.files[0]) return;
+
     const file = input.files[0];
 
     if (!file.type.startsWith('image/')) {
         alert('Elegí un archivo de imagen (JPG, PNG, WEBP).');
         return;
     }
+
     if (file.size > 1024 * 1024) {
         alert('La imagen no puede superar 1 MB.');
         return;
     }
 
     const reader = new FileReader();
+
     reader.onload = function(e) {
-        setPerfil({ avatarDataUrl: e.target.result });
+        setPerfil({
+            avatarDataUrl: e.target.result
+        });
+
         aplicarPerfilGlobal();
-        toastConfig('Foto actualizada', 'Tu nueva foto de perfil se guardó.');
+
+        toastConfig(
+            'Foto actualizada',
+            'Tu nueva foto de perfil se guardó.'
+        );
+
         renderPerfilTab('perfil');
     };
+
     reader.readAsDataURL(file);
+}
+
+// ---------- Obtener iniciales del nombre ----------
+function inicialesDe(nombre) {
+    if (!nombre || typeof nombre !== 'string') {
+        return '?';
+    }
+
+    const palabras = nombre.trim().split(/\s+/);
+
+    if (palabras.length === 1) {
+        return palabras[0].substring(0, 2).toUpperCase();
+    }
+
+    return (
+        palabras[0][0] + palabras[palabras.length - 1][0]
+    ).toUpperCase();
 }
 
 // ---------- Sincronización global ----------
@@ -1488,8 +1732,8 @@ function aplicarPerfilGlobal() {
     const iniciales = inicialesDe(p.nombre);
 
     const userAvatar = document.querySelector('.user-avatar');
-    const userName   = document.querySelector('.user-name');
-    const userRole   = document.querySelector('.user-role');
+    const userName = document.querySelector('.user-name');
+    const userRole = document.querySelector('.user-role');
 
     if (userAvatar) {
         if (p.avatarDataUrl) {
@@ -1498,10 +1742,17 @@ function aplicarPerfilGlobal() {
             userAvatar.innerHTML = `<span class="initials">${iniciales}</span>`;
         }
     }
-    if (userName) userName.textContent = p.nombre;
-    if (userRole) userRole.textContent = '@' + (p.username || 'usuario');
+
+    if (userName) {
+        userName.textContent = p.nombre || 'Usuario';
+    }
+
+    if (userRole) {
+        userRole.textContent = '@' + (p.username || 'usuario');
+    }
 
     const avatarLg = document.querySelector('.avatar-lg');
+
     if (avatarLg) {
         if (p.avatarDataUrl) {
             avatarLg.innerHTML = `<img src="${p.avatarDataUrl}" alt="${escapeHtml(p.nombre)}" />`;
@@ -1511,22 +1762,23 @@ function aplicarPerfilGlobal() {
     }
 }
 
-// Aplicar al cargar el documento (junto al DOMContentLoaded que ya existe)
+// ---------- Aplicar al cargar el documento ----------
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(aplicarPerfilGlobal, 0);
 });
 
-// Exports
-window.guardarPerfilMain       = guardarPerfilMain;
-window.guardarTelefonosPerfil  = guardarTelefonosPerfil;
+// ---------- Exports ----------
+window.guardarPerfilMain = guardarPerfilMain;
+window.guardarTelefonosPerfil = guardarTelefonosPerfil;
 window.formatearTelefonoPerfil = formatearTelefonoPerfil;
 window.verificarUsernamePerfil = verificarUsernamePerfil;
-window.sugerirUsernamePerfil   = sugerirUsernamePerfil;
-window.actualizarContadorBio   = actualizarContadorBio;
-window.aplicarAvatarPerfil     = aplicarAvatarPerfil;
-window.aplicarPerfilGlobal     = aplicarPerfilGlobal;
-window.cambiarTabRecompensas   = cambiarTabRecompensas;
-window.cambiarClaseRanking     = cambiarClaseRanking;
-window.renderRanking           = renderRanking;
+window.sugerirUsernamePerfil = sugerirUsernamePerfil;
+window.actualizarContadorBio = actualizarContadorBio;
+window.aplicarAvatarPerfil = aplicarAvatarPerfil;
+window.aplicarPerfilGlobal = aplicarPerfilGlobal;
+
+window.cambiarTabRecompensas = cambiarTabRecompensas;
+window.cambiarClaseRanking = cambiarClaseRanking;
+window.renderRanking = renderRanking;
 
 // ============ FIN TRACK B: PERFIL EXTENDIDO ============

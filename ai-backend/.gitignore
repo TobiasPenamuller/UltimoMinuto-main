@@ -1,0 +1,12 @@
+# Variables de entorno y credenciales privadas
+.env
+.env.*
+!.env.example
+serviceAccountKey.json
+firebase-adminsdk-*.json
+
+# Dependencias
+node_modules/
+
+# Logs
+*.log
